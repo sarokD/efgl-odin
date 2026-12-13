@@ -10,7 +10,7 @@ package main
 import ef ".."
 
 main :: proc() {
-	ensure(ef.open_window(800, 600, "Examples - Triangle"), "Failed to open window")
+	ensure(ef.open_window(800, 600, "Examples - Triangle", {.VSync, .Resizable}), "Failed to open window")
 	defer ef.close_window()
 
 
