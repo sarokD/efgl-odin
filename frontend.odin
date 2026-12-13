@@ -7,10 +7,12 @@
 // 
 // You should have received a copy of the GNU Lesser General Public License along with EFGL. If not, see <https://www.gnu.org/licenses/>. 
 package efgl
+import "core:math"
 
 Vec2, Vec3, Vec4 :: [2]f32, [3]f32, [4]f32
 Color :: [4]u8
 Rect :: struct {x, y, w, h: f32}
+
 WHITE :: Color {255, 255, 255, 255}
 BLACK :: Color {0, 0, 0, 255}
 TRANSPARENT :: Color {0, 0, 0, 0}
@@ -29,10 +31,21 @@ draw_triangle :: proc(first, second, third: Vec2, color: Color) {
 
 draw_rect :: proc(rect: Rect, color: Color) {
 	append(&b.batch, Vertex {{rect.x, rect.y}, color})
-	append(&b.batch, Vertex {{rect.x, rect.y+rect.h}, color})
-	append(&b.batch, Vertex {{rect.x+rect.w, rect.y+rect.h}, color})
+	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, color})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color})
 
 	append(&b.batch, Vertex {{rect.x, rect.y}, color})
-	append(&b.batch, Vertex {{rect.x+rect.w, rect.y}, color})
-	append(&b.batch, Vertex {{rect.x+rect.w, rect.y+rect.h}, color})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, color})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color})
+}
+
+draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)) {
+	prev_angle := f32(0)
+	for i in 1..=segments {
+		angle := f32(i)/f32(segments) * math.to_radians(f32(360))
+		append(&b.batch, Vertex {center + Vec2 {math.cos(prev_angle) * radius, math.sin(prev_angle) * radius}, color})
+		append(&b.batch, Vertex {center, color})
+		append(&b.batch, Vertex {center + Vec2 {math.cos(angle) * radius, math.sin(angle) * radius}, color})
+		prev_angle = angle
+	}
 }

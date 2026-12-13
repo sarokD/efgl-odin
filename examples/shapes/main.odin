@@ -7,10 +7,12 @@
 // 
 // You should have received a copy of the GNU Lesser General Public License along with EFGL. If not, see <https://www.gnu.org/licenses/>. 
 package main
-import ef ".."
+import ef "../.."
+
+WIDTH, HEIGHT :: 1080, 720
 
 main :: proc() {
-	ensure(ef.open_window(800, 600, "Examples - Triangle", {.VSync, .Resizable}), "Failed to open window")
+	ensure(ef.open_window(800, 600, "Examples - Shapes"), "Failed to open window")
 	defer ef.close_window()
 
 
@@ -20,6 +22,7 @@ main :: proc() {
 		ef.clear_window(ef.BLACK)
 
 		ef.draw_triangle({x, 0}, {x+100, 200}, {x+200, 100}, ef.RED)
+		ef.draw_circle({WIDTH/2, HEIGHT/2}, 20, ef.BLUE)
 
 		ef.finish_drawing()
 		x += 0.1
