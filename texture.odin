@@ -32,7 +32,6 @@ load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (
 	gl.GenTextures(1, &tex.id)
 	gl.ActiveTexture(gl.TEXTURE0)
 	gl.BindTexture(gl.TEXTURE_2D, tex.id)
-	current_tex_id = tex.id
 
 	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
 	gl.GenerateMipmap(gl.TEXTURE_2D)

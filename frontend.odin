@@ -25,30 +25,30 @@ CYAN :: Color {0, 255, 255, 255}
 
 draw_triangle :: proc(first, second, third: Vec2, color: Color) {
 	set_texture(no_tex)
-	append(&b.batch, Vertex {first, color, first})
-	append(&b.batch, Vertex {second, color, second})
-	append(&b.batch, Vertex {third, color, third})
+	append(&b.batch, Vertex {first, color, {0,0}})
+	append(&b.batch, Vertex {second, color, {0,0}})
+	append(&b.batch, Vertex {third, color, {0,0}})
 }
 
 draw_rect_no_tex :: proc(rect: Rect, color: Color) {
 	set_texture(no_tex)
-	append(&b.batch, Vertex {{rect.x, rect.y}, color, {rect.x, rect.y}})
-	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, color, {rect.x, rect.y + rect.h}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {rect.x + rect.w, rect.y + rect.h}})
+	append(&b.batch, Vertex {{rect.x, rect.y}, color, {0,0}})
+	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, color, {0,1}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {1,1}})
 
-	append(&b.batch, Vertex {{rect.x, rect.y}, color, {rect.x, rect.y}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, color, {rect.x + rect.w, rect.y}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {rect.x + rect.w, rect.y + rect.h}})
+	append(&b.batch, Vertex {{rect.x, rect.y}, color, {0,0}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, color, {1,0}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {1,1}})
 }
 draw_rect_tex :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	set_texture(tex)
-	append(&b.batch, Vertex {{rect.x, rect.y}, tint, {rect.x, rect.y}})
-	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, tint, {rect.x, rect.y + rect.h}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {rect.x + rect.w, rect.y + rect.h}})
+	append(&b.batch, Vertex {{rect.x, rect.y}, tint, {0,0}})
+	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, tint, {0,1}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {1,1}})
 
-	append(&b.batch, Vertex {{rect.x, rect.y}, tint, {rect.x, rect.y}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, tint, {rect.x + rect.w, rect.y}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {rect.x + rect.w, rect.y + rect.h}})
+	append(&b.batch, Vertex {{rect.x, rect.y}, tint, {0,0}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, tint, {1,0}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {1,1}})
 }
 draw_rect :: proc{draw_rect_no_tex, draw_rect_tex}
 
