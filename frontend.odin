@@ -24,28 +24,43 @@ BLUE :: Color {0, 0, 255, 255}
 CYAN :: Color {0, 255, 255, 255}
 
 draw_triangle :: proc(first, second, third: Vec2, color: Color) {
-	append(&b.batch, Vertex {first, color})
-	append(&b.batch, Vertex {second, color})
-	append(&b.batch, Vertex {third, color})
+	set_texture(no_tex)
+	append(&b.batch, Vertex {first, color, first})
+	append(&b.batch, Vertex {second, color, second})
+	append(&b.batch, Vertex {third, color, third})
 }
 
-draw_rect :: proc(rect: Rect, color: Color) {
-	append(&b.batch, Vertex {{rect.x, rect.y}, color})
-	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, color})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color})
+draw_rect_no_tex :: proc(rect: Rect, color: Color) {
+	set_texture(no_tex)
+	append(&b.batch, Vertex {{rect.x, rect.y}, color, {rect.x, rect.y}})
+	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, color, {rect.x, rect.y + rect.h}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {rect.x + rect.w, rect.y + rect.h}})
 
-	append(&b.batch, Vertex {{rect.x, rect.y}, color})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, color})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color})
+	append(&b.batch, Vertex {{rect.x, rect.y}, color, {rect.x, rect.y}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, color, {rect.x + rect.w, rect.y}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {rect.x + rect.w, rect.y + rect.h}})
 }
+draw_rect_tex :: proc(rect: Rect, tex: Texture, tint := WHITE) {
+	set_texture(tex)
+	append(&b.batch, Vertex {{rect.x, rect.y}, tint, {rect.x, rect.y}})
+	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, tint, {rect.x, rect.y + rect.h}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {rect.x + rect.w, rect.y + rect.h}})
+
+	append(&b.batch, Vertex {{rect.x, rect.y}, tint, {rect.x, rect.y}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, tint, {rect.x + rect.w, rect.y}})
+	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {rect.x + rect.w, rect.y + rect.h}})
+}
+draw_rect :: proc{draw_rect_no_tex, draw_rect_tex}
 
 draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)) {
-	prev_angle := f32(0)
+	set_texture(no_tex)
+	prev_pos := center + Vec2 {radius, 0}
 	for i in 1..=segments {
 		angle := f32(i)/f32(segments) * math.to_radians(f32(360))
-		append(&b.batch, Vertex {center + Vec2 {math.cos(prev_angle) * radius, math.sin(prev_angle) * radius}, color})
-		append(&b.batch, Vertex {center, color})
-		append(&b.batch, Vertex {center + Vec2 {math.cos(angle) * radius, math.sin(angle) * radius}, color})
-		prev_angle = angle
+		pos := Vec2(center + {math.cos(angle) * radius, math.sin(angle) * radius})
+		append(&b.batch, Vertex {pos, color, pos})
+		append(&b.batch, Vertex {center, color, center})
+		append(&b.batch, Vertex {prev_pos, color, prev_pos})
+		prev_pos = pos
 	}
 }

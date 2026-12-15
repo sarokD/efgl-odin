@@ -14,7 +14,7 @@ import "core:fmt"
 import gl "vendor:OpenGL"
 
 Vertex :: struct #packed {
-	pos: Vec2, color: Color,
+	pos: Vec2, color: Color, uv: Vec2
 }
 
 GL_Backend :: struct {
@@ -38,6 +38,9 @@ init_backend :: proc(width, height: i32) -> bool {
 	gl.VertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, size_of(Vertex), offset_of(Vertex, color))
 	gl.EnableVertexAttribArray(1)
 
+	gl.VertexAttribPointer(2, 2, gl.FLOAT, false, size_of(Vertex), offset_of(Vertex, uv))
+	gl.EnableVertexAttribArray(2)
+
 	ok: bool
 	b.program, ok = gl.load_shaders_source(
 		#load("shader/shader.vert", string), #load("shader/shader.frag", string),
@@ -50,6 +53,11 @@ init_backend :: proc(width, height: i32) -> bool {
 	defer gl.UseProgram(0)
 	proj := linalg.matrix_ortho3d(0, f32(width), f32(height), 0, 0, 1)
 	gl.UniformMatrix4fv(gl.GetUniformLocation(b.program, "uProj"), 1, false, &proj[0][0]) 
+	gl.Uniform1i(gl.GetUniformLocation(b.program, "uSampler"), 0)
+
+	data := [1]Color {WHITE}
+	no_tex, _ = load_texture(data[:], 1, 1)
+	set_texture(no_tex)
 	
 	return true
 }
@@ -61,6 +69,7 @@ destroy_backend :: proc() {
 }
 
 backend_draw :: proc() {
+	if len(b.batch) == 0 do return
 	gl.BindVertexArray(b.vao)
 	defer gl.BindVertexArray(0)
 	gl.BindBuffer(gl.ARRAY_BUFFER, b.vbo)

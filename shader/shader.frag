@@ -8,8 +8,11 @@
 // You should have received a copy of the GNU Lesser General Public License along with EFGL. If not, see <https://www.gnu.org/licenses/>. 
 #version 330 core
 in vec4 vColor;
+in vec2 vTexCoords;
 out vec4 Color;
 
+uniform sampler2D uSampler;
+
 void main() {
-    Color = vColor;
+    Color = texture(uSampler, vTexCoords) * vColor;
 }
