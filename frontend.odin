@@ -32,23 +32,19 @@ draw_triangle :: proc(first, second, third: Vec2, color: Color) {
 
 draw_rect_no_tex :: proc(rect: Rect, color: Color) {
 	set_texture(no_tex)
-	append(&b.batch, Vertex {{rect.x, rect.y}, color, {0,0}})
-	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, color, {0,1}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {1,1}})
-
-	append(&b.batch, Vertex {{rect.x, rect.y}, color, {0,0}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, color, {1,0}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {1,1}})
+	tl := Vertex {{rect.x, rect.y}, color, {0,0}}
+	bl := Vertex {{rect.x, rect.y + rect.h}, color, {0,1}}
+	br := Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {1,1}}
+	tr := Vertex {{rect.x + rect.w, rect.y}, color, {1,0}}
+	append(&b.batch, tl, bl, br, tl, tr, br)
 }
 draw_rect_tex :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	set_texture(tex)
-	append(&b.batch, Vertex {{rect.x, rect.y}, tint, {0,0}})
-	append(&b.batch, Vertex {{rect.x, rect.y + rect.h}, tint, {0,1}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {1,1}})
-
-	append(&b.batch, Vertex {{rect.x, rect.y}, tint, {0,0}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y}, tint, {1,0}})
-	append(&b.batch, Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {1,1}})
+	tl := Vertex {{rect.x, rect.y}, tint, {0,0}}
+	bl := Vertex {{rect.x, rect.y + rect.h}, tint, {0,1}}
+	br := Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {1,1}}
+	tr := Vertex {{rect.x + rect.w, rect.y}, tint, {1,0}}
+	append(&b.batch, tl, bl, br, tl, tr, br)
 }
 draw_rect :: proc{draw_rect_no_tex, draw_rect_tex}
 
