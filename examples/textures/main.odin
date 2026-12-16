@@ -1,11 +1,13 @@
 package main
 import ef "../.."
 
+WIDTH, HEIGHT :: 1080, 720
+
 main :: proc() {
-	ensure(ef.open_window(1080, 720, "Examples - Textures"), "Failed to open window")
+	ensure(ef.open_window(WIDTH, HEIGHT, "Examples - Textures"), "Failed to open window")
 	defer ef.close_window()
 
-	tex, ok := ef.load_texture("/home/sarokd/Projects/odin/opengl/efgl/examples/textures/assets/grass.jpg")
+	tex, ok := ef.load_texture("./assets/grass.jpg")
 	ensure(ok, "Failed to load texture")
 	defer ef.destroy_texture(tex)
 
