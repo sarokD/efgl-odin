@@ -54,9 +54,9 @@ draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)
 	for i in 1..=segments {
 		angle := f32(i)/f32(segments) * math.to_radians(f32(360))
 		pos := Vec2(center + {math.cos(angle) * radius, math.sin(angle) * radius})
-		append(&b.batch, Vertex {pos, color, pos})
-		append(&b.batch, Vertex {center, color, center})
-		append(&b.batch, Vertex {prev_pos, color, prev_pos})
+		append(&b.batch, Vertex {pos, color, {0,0}})
+		append(&b.batch, Vertex {center, color, {0,0}})
+		append(&b.batch, Vertex {prev_pos, color, {0,0}})
 		prev_pos = pos
 	}
 }
