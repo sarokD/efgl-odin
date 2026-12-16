@@ -12,8 +12,9 @@ package efgl
 import "core:math/linalg"
 import "core:fmt"
 import gl "vendor:OpenGL"
+import "vendor:glfw"
 
-Vertex :: struct #packed {
+Vertex :: struct {
 	pos: Vec2, color: Color, uv: Vec2
 }
 
@@ -22,14 +23,22 @@ GL_Backend :: struct {
 	vbo, vao, program: u32,
 }
 
-b: GL_Backend
-init_backend :: proc(width, height: i32) -> bool {
-	gl.GenBuffers(1, &b.vbo)
-	gl.BindBuffer(gl.ARRAY_BUFFER, b.vbo)
+Context :: struct {
+	batch: [dynamic]Vertex,
+	vbo, vao, program: u32,
+	window: glfw.WindowHandle,
+	current_tex_id: u32,
+	no_tex: Texture,
+}
+ctx: Context
+
+init_context :: proc(width, height: i32) -> bool {
+	gl.GenBuffers(1, &ctx.vbo)
+	gl.BindBuffer(gl.ARRAY_BUFFER, ctx.vbo)
 	defer gl.BindBuffer(gl.ARRAY_BUFFER, 0)
 	
-	gl.GenVertexArrays(1, &b.vao)
-	gl.BindVertexArray(b.vao)
+	gl.GenVertexArrays(1, &ctx.vao)
+	gl.BindVertexArray(ctx.vao)
 	defer gl.BindVertexArray(0)
 
 	gl.VertexAttribPointer(0, 2, gl.FLOAT, false, size_of(Vertex), offset_of(Vertex, pos))
@@ -42,42 +51,44 @@ init_backend :: proc(width, height: i32) -> bool {
 	gl.EnableVertexAttribArray(2)
 
 	ok: bool
-	b.program, ok = gl.load_shaders_source(
+	ctx.program, ok = gl.load_shaders_source(
 		#load("shader/shader.vert", string), #load("shader/shader.frag", string),
 	)
 	if !ok {
 		fmt.eprintln("EFGL: Error: Failed to load shaders")
 		return false
 	}
-	gl.UseProgram(b.program)
+	gl.UseProgram(ctx.program)
 	defer gl.UseProgram(0)
 	proj := linalg.matrix_ortho3d(0, f32(width), f32(height), 0, 0, 1)
-	gl.UniformMatrix4fv(gl.GetUniformLocation(b.program, "uProj"), 1, false, &proj[0][0]) 
-	gl.Uniform1i(gl.GetUniformLocation(b.program, "uSampler"), 0)
+	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uProj"), 1, false, &proj[0][0]) 
+	gl.Uniform1i(gl.GetUniformLocation(ctx.program, "uSampler"), 0)
 
 	data := [1]Color {WHITE}
-	no_tex, _ = load_texture(data[:], 1, 1)
-	set_texture(no_tex)
+	ctx.no_tex, _ = load_texture(data[:], 1, 1)
+	set_texture(ctx.no_tex)
 	
 	return true
 }
 
-destroy_backend :: proc() {
-	gl.DeleteBuffers(1, &b.vbo)
-	gl.DeleteVertexArrays(1, &b.vao)
-	gl.DeleteProgram(b.program)
+destroy_context :: proc() {
+	destroy_texture(ctx.no_tex)
+	
+	gl.DeleteBuffers(1, &ctx.vbo)
+	gl.DeleteVertexArrays(1, &ctx.vao)
+	gl.DeleteProgram(ctx.program)
 }
 
-backend_draw :: proc() {
-	if len(b.batch) == 0 do return
-	gl.BindVertexArray(b.vao)
+draw_batch :: proc() {
+	if len(ctx.batch) == 0 do return
+	gl.BindVertexArray(ctx.vao)
 	defer gl.BindVertexArray(0)
-	gl.BindBuffer(gl.ARRAY_BUFFER, b.vbo)
+	gl.BindBuffer(gl.ARRAY_BUFFER, ctx.vbo)
 	defer gl.BindBuffer(gl.ARRAY_BUFFER, 0)
-	gl.UseProgram(b.program)
+	gl.UseProgram(ctx.program)
 	defer gl.UseProgram(0)
 
-	gl.BufferData(gl.ARRAY_BUFFER, len(b.batch)*size_of(Vertex), raw_data(b.batch), gl.DYNAMIC_DRAW)
-	gl.DrawArrays(gl.TRIANGLES, 0, i32(len(b.batch)))
-	clear(&b.batch)
+	gl.BufferData(gl.ARRAY_BUFFER, len(ctx.batch)*size_of(Vertex), raw_data(ctx.batch), gl.DYNAMIC_DRAW)
+	gl.DrawArrays(gl.TRIANGLES, 0, i32(len(ctx.batch)))
+	clear(&ctx.batch)
 }

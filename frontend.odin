@@ -24,19 +24,19 @@ BLUE :: Color {0, 0, 255, 255}
 CYAN :: Color {0, 255, 255, 255}
 
 draw_triangle :: proc(first, second, third: Vec2, color: Color) {
-	set_texture(no_tex)
-	append(&b.batch, Vertex {first, color, {0,0}})
-	append(&b.batch, Vertex {second, color, {0,0}})
-	append(&b.batch, Vertex {third, color, {0,0}})
+	set_texture(ctx.no_tex)
+	append(&ctx.batch, Vertex {first, color, {0,0}})
+	append(&ctx.batch, Vertex {second, color, {0,0}})
+	append(&ctx.batch, Vertex {third, color, {0,0}})
 }
 
 draw_rect_no_tex :: proc(rect: Rect, color: Color) {
-	set_texture(no_tex)
+	set_texture(ctx.no_tex)
 	tl := Vertex {{rect.x, rect.y}, color, {0,0}}
 	bl := Vertex {{rect.x, rect.y + rect.h}, color, {0,1}}
 	br := Vertex {{rect.x + rect.w, rect.y + rect.h}, color, {1,1}}
 	tr := Vertex {{rect.x + rect.w, rect.y}, color, {1,0}}
-	append(&b.batch, tl, bl, br, tl, tr, br)
+	append(&ctx.batch, tl, bl, br, tl, tr, br)
 }
 draw_rect_tex :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	set_texture(tex)
@@ -44,19 +44,19 @@ draw_rect_tex :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	bl := Vertex {{rect.x, rect.y + rect.h}, tint, {0,1}}
 	br := Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {1,1}}
 	tr := Vertex {{rect.x + rect.w, rect.y}, tint, {1,0}}
-	append(&b.batch, tl, bl, br, tl, tr, br)
+	append(&ctx.batch, tl, bl, br, tl, tr, br)
 }
 draw_rect :: proc{draw_rect_no_tex, draw_rect_tex}
 
 draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)) {
-	set_texture(no_tex)
+	set_texture(ctx.no_tex)
 	prev_pos := center + Vec2 {radius, 0}
 	for i in 1..=segments {
 		angle := f32(i)/f32(segments) * math.to_radians(f32(360))
 		pos := Vec2(center + {math.cos(angle) * radius, math.sin(angle) * radius})
-		append(&b.batch, Vertex {pos, color, {0,0}})
-		append(&b.batch, Vertex {center, color, {0,0}})
-		append(&b.batch, Vertex {prev_pos, color, {0,0}})
+		append(&ctx.batch, Vertex {pos, color, {0,0}})
+		append(&ctx.batch, Vertex {center, color, {0,0}})
+		append(&ctx.batch, Vertex {prev_pos, color, {0,0}})
 		prev_pos = pos
 	}
 }

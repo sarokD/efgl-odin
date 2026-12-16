@@ -56,12 +56,15 @@ load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) 
 }
 load_texture :: proc{load_texture_data, load_texture_file}
 
-@(private) current_tex_id: u32
-@(private) no_tex: Texture
+destroy_texture :: proc(tex: Texture) {
+	tex := tex
+	gl.DeleteTextures(1, &tex.id)
+}
+
 @(private) set_texture :: proc(tex: Texture) {
-	if tex.id != current_tex_id {
-		backend_draw()
+	if tex.id != ctx.current_tex_id {
+		draw_batch()
 		gl.BindTexture(gl.TEXTURE_2D, tex.id)
-		current_tex_id = tex.id
+		ctx.current_tex_id = tex.id
 	}
 }

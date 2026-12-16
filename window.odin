@@ -13,8 +13,6 @@ import "core:strings"
 import "core:fmt"
 import "base:runtime"
 
-@(private) window: glfw.WindowHandle
-
 Window_Flags :: enum {
 	Resizable, VSync,
 }
@@ -33,29 +31,29 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	if .Resizable not_in flags do glfw.WindowHint(glfw.RESIZABLE, false)
 	
 	ctitle := strings.clone_to_cstring(title, context.temp_allocator)
-	window = glfw.CreateWindow(width, height, ctitle, nil, nil)
-	if window == nil do return false
+	ctx.window = glfw.CreateWindow(width, height, ctitle, nil, nil)
+	if ctx.window == nil do return false
 
-	glfw.MakeContextCurrent(window)
+	glfw.MakeContextCurrent(ctx.window)
 	gl.load_up_to(3, 3, glfw.gl_set_proc_address)
 
 	if .Resizable in flags {
-		glfw.SetFramebufferSizeCallback(window, proc "c"(window: glfw.WindowHandle, width, height: i32) {
+		glfw.SetFramebufferSizeCallback(ctx.window, proc "c"(window: glfw.WindowHandle, width, height: i32) {
 			gl.Viewport(0, 0, width, height)
 		})
 	}
 	if .VSync in flags do glfw.SwapInterval(1)
 
 	
-	ok := init_backend(width, height)
-	if !ok do fmt.eprintln("EFGL: Error: failed to init backend")
+	ok := init_context(width, height)
+	if !ok do fmt.eprintln("EFGL: Error: failed to init context")
 	
 	return ok
 }
 
 close_window :: proc() {
-	destroy_backend()
-	glfw.DestroyWindow(window)
+	destroy_context()
+	glfw.DestroyWindow(ctx.window)
 	glfw.Terminate()
 }
 
@@ -64,12 +62,12 @@ handle_events :: proc() {
 }
 
 finish_drawing :: proc() {
-	backend_draw()
-	glfw.SwapBuffers(window)
+	draw_batch()
+	glfw.SwapBuffers(ctx.window)
 }
 
 window_should_close :: proc() -> bool {
-	return bool(glfw.WindowShouldClose(window))
+	return bool(glfw.WindowShouldClose(ctx.window))
 }
 
 clear_window :: proc(color: Color) {
@@ -78,5 +76,5 @@ clear_window :: proc(color: Color) {
 }
 
 get_window_size :: proc() -> (width, height: i32) {
-	return glfw.GetWindowSize(window)
+	return glfw.GetWindowSize(ctx.window)
 }
