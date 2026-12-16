@@ -1,3 +1,5 @@
+// Copyright 2026 SarokD
+// SPDX-License-Identifier: MIT
 package main
 import ef "../.."
 
