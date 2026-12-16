@@ -30,7 +30,7 @@ draw_triangle :: proc(first, second, third: Vec2, color: Color) {
 	append(&ctx.batch, Vertex {third, color, {0,0}})
 }
 
-draw_rect_no_tex :: proc(rect: Rect, color: Color) {
+draw_rect :: proc(rect: Rect, color: Color) {
 	set_texture(ctx.no_tex)
 	tl := Vertex {{rect.x, rect.y}, color, {0,0}}
 	bl := Vertex {{rect.x, rect.y + rect.h}, color, {0,1}}
@@ -38,7 +38,7 @@ draw_rect_no_tex :: proc(rect: Rect, color: Color) {
 	tr := Vertex {{rect.x + rect.w, rect.y}, color, {1,0}}
 	append(&ctx.batch, tl, bl, br, tl, tr, br)
 }
-draw_rect_tex :: proc(rect: Rect, tex: Texture, tint := WHITE) {
+draw_texture :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	set_texture(tex)
 	tl := Vertex {{rect.x, rect.y}, tint, {0,0}}
 	bl := Vertex {{rect.x, rect.y + rect.h}, tint, {0,1}}
@@ -46,7 +46,6 @@ draw_rect_tex :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	tr := Vertex {{rect.x + rect.w, rect.y}, tint, {1,0}}
 	append(&ctx.batch, tl, bl, br, tl, tr, br)
 }
-draw_rect :: proc{draw_rect_no_tex, draw_rect_tex}
 
 draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)) {
 	set_texture(ctx.no_tex)

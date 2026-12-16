@@ -14,7 +14,7 @@ main :: proc() {
 		ef.handle_events()
 		ef.clear_window(ef.BLACK)
 
-		ef.draw_rect({x, 100, 500, 300}, tex)
+		ef.draw_texture({x, 100, 500, 300}, tex)
 
 		ef.finish_drawing()
 		x += 1
