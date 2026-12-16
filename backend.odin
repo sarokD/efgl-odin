@@ -20,9 +20,13 @@ GL_Backend :: struct {
 Context :: struct {
 	batch: [dynamic]Vertex,
 	vbo, vao, program: u32,
+	
 	window: glfw.WindowHandle,
+	
 	current_tex_id: u32,
 	no_tex: Texture,
+
+	cur_keys, prev_keys: bit_set[Key; [6]u64]
 }
 ctx: Context
 

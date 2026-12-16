@@ -19,9 +19,11 @@ CYAN :: Color {0, 255, 255, 255}
 
 draw_triangle :: proc(first, second, third: Vec2, color: Color) {
 	set_texture(ctx.no_tex)
-	append(&ctx.batch, Vertex {first, color, {0,0}})
-	append(&ctx.batch, Vertex {second, color, {0,0}})
-	append(&ctx.batch, Vertex {third, color, {0,0}})
+	append(&ctx.batch,
+		Vertex {first, color, {0,0}},
+		Vertex {second, color, {0,0}},
+		Vertex {third, color, {0,0}}
+	)
 }
 
 draw_rect :: proc(rect: Rect, color: Color) {
@@ -47,9 +49,11 @@ draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)
 	for i in 1..=segments {
 		angle := f32(i)/f32(segments) * math.to_radians(f32(360))
 		pos := Vec2(center + {math.cos(angle) * radius, math.sin(angle) * radius})
-		append(&ctx.batch, Vertex {pos, color, {0,0}})
-		append(&ctx.batch, Vertex {center, color, {0,0}})
-		append(&ctx.batch, Vertex {prev_pos, color, {0,0}})
+		append(&ctx.batch, 
+			Vertex {pos, color, {0,0}},
+			Vertex {center, color, {0,0}},
+			Vertex {prev_pos, color, {0,0}}
+		)
 		prev_pos = pos
 	}
 }
