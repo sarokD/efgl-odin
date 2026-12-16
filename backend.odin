@@ -26,7 +26,7 @@ Context :: struct {
 	current_tex_id: u32,
 	no_tex: Texture,
 
-	cur_keys, prev_keys: bit_set[Key; [6]u64]
+	cur_keys, prev_keys: bit_set[Key; [6]u64],
 }
 ctx: Context
 

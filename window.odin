@@ -220,3 +220,8 @@ was_key_just_pressed :: proc(key: Key) -> bool {
 was_key_released :: proc(key: Key) -> bool {
 	return key not_in ctx.cur_keys && key in ctx.prev_keys
 }
+
+handle_events :: proc() {
+	ctx.prev_keys = ctx.cur_keys
+	glfw.PollEvents()
+}
