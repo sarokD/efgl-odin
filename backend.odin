@@ -4,7 +4,7 @@
 package efgl
 
 import "core:math/linalg"
-import "core:fmt"
+import "core:log"
 import gl "vendor:OpenGL"
 import "vendor:glfw"
 
@@ -55,7 +55,7 @@ init_context :: proc(width, height: i32) -> bool {
 		#load("shader/shader.vert", string), #load("shader/shader.frag", string),
 	)
 	if !ok {
-		fmt.eprintln("EFGL: Error: Failed to load shaders")
+		log.errorf("Failed to load shaders")
 		return false
 	}
 	gl.UseProgram(ctx.program)
@@ -65,7 +65,11 @@ init_context :: proc(width, height: i32) -> bool {
 	gl.Uniform1i(gl.GetUniformLocation(ctx.program, "uSampler"), 0)
 
 	data := [1]Color {WHITE}
-	ctx.no_tex, _ = load_texture(data[:], 1, 1)
+	ctx.no_tex, ok = load_texture(data[:], 1, 1)
+	if !ok {
+		log.errorf("Failed to load white texture")
+		return false
+	}
 	set_texture(ctx.no_tex)
 	
 	return true

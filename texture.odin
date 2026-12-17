@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 package efgl
 import gl "vendor:OpenGL"
-import "core:fmt"
+import "core:log"
 import stbi "vendor:stb/image"
 import "core:strings"
 
@@ -11,14 +11,14 @@ Texture :: struct {id, w, h: u32}
 load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (Texture, bool) {
 	cpath, err := strings.clone_to_cstring(filepath, allocator)
 	if err != .None {
-		fmt.eprintln("EFGL: odin error: failed to convert filepath to cstring:", filepath)
+		log.errorf("Failed convert filepath to cstring: %v", filepath)
 		return {}, false
 	}
 
 	width, height, nChannels: i32
 	data := stbi.load(cpath, &width, &height, &nChannels, 4)
 	if data == nil {
-		fmt.eprintln("EFGL: stbi error: failed to load texture file:", filepath)
+		log.errorf("Failed to load texture: %v", filepath)
 		return {}, false
 	}
 
@@ -34,7 +34,7 @@ load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (
 }
 load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) {
 	if i32(len(data)) != width*height {
-		fmt.eprintln("EFGL: error: incorrect image size recieved")
+		log.errorf("Incorrect image size recieved: %vx%v", width, height)
 		return {}, false
 	}
 	

@@ -4,19 +4,22 @@ package efgl
 import "vendor:glfw"
 import gl "vendor:OpenGL"
 import "core:strings"
-import "core:fmt"
-import "base:runtime"
+import "core:log"
 
 Window_Flags :: enum {
 	Resizable, VSync,
 }
 
+@(private) log_glfw_error :: proc(msg: string) {
+	description, code := glfw.GetError()
+	log.errorf("%v: (%v) %v", msg, code, description)
+}
+
 open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_Flags]{.VSync}) -> bool {
-	glfw.SetErrorCallback(proc "c" (code: i32, err: cstring) {
-		context = runtime.default_context()
-		fmt.eprintfln("EFGl: glfw error(%v): %v", code, err)
-	})
-	if !glfw.Init() do return false
+	if !glfw.Init() {
+		log_glfw_error("Failed to initialize GLFW")
+		return false
+	}
 
 	glfw.WindowHint(glfw.CONTEXT_VERSION_MAJOR, 3)
 	glfw.WindowHint(glfw.CONTEXT_VERSION_MINOR, 3)
@@ -26,7 +29,10 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	
 	ctitle := strings.clone_to_cstring(title, context.temp_allocator)
 	ctx.window = glfw.CreateWindow(width, height, ctitle, nil, nil)
-	if ctx.window == nil do return false
+	if ctx.window == nil {
+		log_glfw_error("Failed to create GLFW window")
+		return false
+	}
 
 	glfw.MakeContextCurrent(ctx.window)
 	gl.load_up_to(3, 3, glfw.gl_set_proc_address)
@@ -41,7 +47,7 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	
 	ok := init_context(width, height)
 	if !ok{
-		fmt.eprintln("EFGL: Error: failed to init context")
+		log.errorf("Failed to initialize context")
 		return false
 	}
 
