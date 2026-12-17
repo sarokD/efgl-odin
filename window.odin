@@ -225,3 +225,11 @@ handle_events :: proc() {
 	ctx.prev_keys = ctx.cur_keys
 	glfw.PollEvents()
 }
+
+get_delta_time :: proc() -> f32 {
+	current := f32(glfw.GetTime())
+	ctx.dt = current - ctx.lf
+	ctx.lf = current
+
+	return ctx.dt
+}

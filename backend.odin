@@ -17,7 +17,7 @@ GL_Backend :: struct {
 	vbo, vao, program: u32,
 }
 
-Context :: struct {
+Context :: struct #packed {
 	batch: [dynamic]Vertex,
 	vbo, vao, program: u32,
 	
@@ -27,6 +27,7 @@ Context :: struct {
 	no_tex: Texture,
 
 	cur_keys, prev_keys: bit_set[Key; [6]u64],
+	dt, lf: f32,
 }
 ctx: Context
 

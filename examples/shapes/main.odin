@@ -8,17 +8,15 @@ WIDTH, HEIGHT :: 1080, 720
 main :: proc() {
 	ensure(ef.open_window(WIDTH, HEIGHT, "Examples - Shapes"), "Failed to open window")
 	defer ef.close_window()
-
-
-	x := f32(0)
+	
 	for !ef.window_should_close() {
 		ef.handle_events()
+		
 		ef.clear_window(ef.BLACK)
-
-		ef.draw_triangle({x, 0}, {x+100, 200}, {x+200, 100}, ef.RED)
-		ef.draw_circle({WIDTH/2, HEIGHT/2}, 20, ef.BLUE)
+		ef.draw_triangle({100, 0}, {200, 200}, {300, 100}, ef.RED)
+		ef.draw_circle({WIDTH/2, HEIGHT/2}, 100, ef.BLUE)
+		ef.draw_rect({WIDTH-100,HEIGHT-100, 70, 50}, ef.Color {137, 209, 017, 255})
 
 		ef.finish_drawing()
-		x += 0.1
 	}
 }

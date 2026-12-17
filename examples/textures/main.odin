@@ -15,12 +15,13 @@ main :: proc() {
 
 	x := f32(100)
 	for !ef.window_should_close() {
+		dt := ef.get_delta_time()
 		ef.handle_events()
 		ef.clear_window(ef.BLACK)
 
 		ef.draw_texture({x, 100, 500, 300}, tex)
 
 		ef.finish_drawing()
-		x += 1
+		x += 10 * dt
 	}
 }
