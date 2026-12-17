@@ -7,7 +7,7 @@ WIDTH, HEIGHT :: 1080, 720
 MOVE_SPEED :: 200
 
 main :: proc() {
-	ef.open_window(WIDTH, HEIGHT, "Examples - input")
+	ensure(ef.open_window(WIDTH, HEIGHT, "Examples - input"), "Failed to open window")
 	defer ef.close_window()
 
 	pos := ef.Vec2 {WIDTH/2, HEIGHT/2}
