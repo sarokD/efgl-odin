@@ -9,7 +9,7 @@ main :: proc() {
 	ensure(ef.open_window(WIDTH, HEIGHT, "Examples - Textures"), "Failed to open window")
 	defer ef.close_window()
 
-	tex, ok := ef.load_texture("./assets/grass.jpg")
+	tex, ok := ef.load_texture("assets/grass.jpg")
 	ensure(ok, "Failed to load texture")
 	defer ef.destroy_texture(tex)
 
@@ -22,6 +22,6 @@ main :: proc() {
 		ef.draw_texture({x, 100, 500, 300}, tex)
 
 		ef.finish_drawing()
-		x += 10 * dt
+		x += 100 * dt
 	}
 }

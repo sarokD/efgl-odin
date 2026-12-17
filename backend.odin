@@ -27,6 +27,7 @@ Context :: struct #packed {
 	no_tex: Texture,
 
 	cur_keys, prev_keys: bit_set[Key; [6]u64],
+	cur_mouse_btns, prev_mouse_btns: bit_set[Mouse_Button],
 	dt, lf: f32,
 }
 ctx: Context

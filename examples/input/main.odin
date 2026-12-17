@@ -18,7 +18,7 @@ main :: proc() {
 		if ef.was_key_pressed(.Down)  do pos.y += MOVE_SPEED * dt
 
 		ef.clear_window(ef.was_key_just_pressed(.Space) ? ef.RED : ef.BLACK)
-		ef.draw_circle(pos, 20, ef.BLUE)
+		ef.draw_circle(pos, 20, ef.was_mouse_button_pressed(.Left) ? ef.GREEN : ef.PINK)
 		
 		ef.finish_drawing()
 	}
