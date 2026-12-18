@@ -13,7 +13,7 @@ main :: proc() {
 	ensure(ok, "Failed to load texture")
 	defer ef.destroy_texture(tex)
 
-	x := f32(100)
+	x: f32 = 100
 	for !ef.window_should_close() {
 		dt := ef.get_delta_time()
 		ef.handle_events()

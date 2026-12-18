@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 package efgl
 import "core:math"
+import "core:math/linalg"
 
 Vec2, Vec3, Vec4 :: [2]f32, [3]f32, [4]f32
 Color :: [4]u8
@@ -56,4 +57,15 @@ draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)
 		)
 		prev_pos = pos
 	}
+}
+
+draw_line :: proc(a, b: Vec2, thickness: f32, color: Color) {
+	dir := linalg.normalize0(b - a)
+	normal := Vec2 {-dir.y, dir.x} * thickness * 0.5
+	p0 := a + normal
+	p1 := a - normal
+	p2 := b - normal
+	p3 := b + normal
+	draw_triangle(p0, p1, p2, color)
+	draw_triangle(p0, p2, p3, color)
 }
