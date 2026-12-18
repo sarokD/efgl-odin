@@ -171,7 +171,13 @@ was_mouse_button_released :: proc(btn: Mouse_Button) -> bool {
 	return btn not_in ctx.cur_mouse_btns && btn in ctx.prev_mouse_btns
 }
 
+@(private) cursor_pos_cb :: proc "c" (window: glfw.WindowHandle, xpos, ypos: f64) {
+	ctx.mouse_pos = {f32(xpos), f32(ypos)}
+}
 
+get_mouse_pos :: proc() -> Vec2 {
+	return ctx.mouse_pos
+}
 
 handle_events :: proc() {
 	ctx.prev_keys = ctx.cur_keys

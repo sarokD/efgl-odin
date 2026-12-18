@@ -53,6 +53,7 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 
 	glfw.SetKeyCallback(ctx.window, key_cb)
 	glfw.SetMouseButtonCallback(ctx.window, mouse_button_cb)
+	glfw.SetCursorPosCallback(ctx.window, cursor_pos_cb)
 	
 	return true
 }
