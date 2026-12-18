@@ -12,11 +12,6 @@ Vertex :: struct {
 	pos: Vec2, color: Color, uv: Vec2
 }
 
-GL_Backend :: struct {
-	batch: [dynamic]Vertex,
-	vbo, vao, program: u32,
-}
-
 Context :: struct #packed {
 	batch: [dynamic]Vertex,
 	vbo, vao, program: u32,
