@@ -15,7 +15,7 @@ Window_Flags :: enum {
 	log.errorf("%v: (%v) %v", msg, code, description)
 }
 
-open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_Flags]{.VSync}) -> bool {
+open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_Flags]{.VSync}, allocator := context.allocator) -> bool {
 	if !glfw.Init() {
 		log_glfw_error("Failed to initialize GLFW")
 		return false
@@ -33,7 +33,8 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 		glfw.WindowHint(glfw.RESIZABLE, false)
 	}
 	
-	ctitle := strings.clone_to_cstring(title, context.temp_allocator)
+	ctitle := strings.clone_to_cstring(title, allocator)
+	defer delete(ctitle, allocator)
 	ctx.window = glfw.CreateWindow(width, height, ctitle, .Fullscreen in flags ? glfw.GetPrimaryMonitor() : nil, nil)
 	if ctx.window == nil {
 		log_glfw_error("Failed to create GLFW window")
