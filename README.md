@@ -40,5 +40,6 @@ You can check out more examples at [examples](https://github.com/sarokD/efgl-odi
 
 ## To-Do
 - Extra texture drawing procedures.
-- Mouse movement support.
+- Mouse wheel support.
+- Text drawing.
 - Support for playing audio.
