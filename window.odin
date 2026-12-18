@@ -7,7 +7,7 @@ import "core:strings"
 import "core:log"
 
 Window_Flags :: enum {
-	Resizable, VSync,
+	Resizable, VSync, Fullscreen
 }
 
 @(private) log_glfw_error :: proc(msg: string) {
@@ -25,10 +25,16 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	glfw.WindowHint(glfw.CONTEXT_VERSION_MINOR, 3)
 	glfw.WindowHint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
 	when ODIN_OS == .Darwin do glfw.WindowHint(glfw.OPENGL_FORWARD_COMPAT, true)
-	if .Resizable not_in flags do glfw.WindowHint(glfw.RESIZABLE, false)
+	if .Resizable not_in flags {
+		if .Fullscreen in flags {
+			log.errorf("A fullscreen window must be resizable")
+			return false
+		}
+		glfw.WindowHint(glfw.RESIZABLE, false)
+	}
 	
 	ctitle := strings.clone_to_cstring(title, context.temp_allocator)
-	ctx.window = glfw.CreateWindow(width, height, ctitle, nil, nil)
+	ctx.window = glfw.CreateWindow(width, height, ctitle, .Fullscreen in flags ? glfw.GetPrimaryMonitor() : nil, nil)
 	if ctx.window == nil {
 		log_glfw_error("Failed to create GLFW window")
 		return false
