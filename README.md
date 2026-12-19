@@ -36,10 +36,4 @@ main :: proc() {
 	}
 }
 ```
-You can check out more examples at [examples](https://github.com/sarokD/efgl-odin/tree/main/examples).
-
-## To-Do
-- Extra texture drawing procedures.
-- Mouse wheel support.
-- Text drawing.
-- Support for playing audio.
+You can check out more examples at [examples](https://github.com/sarokD/efgl-odin/tree/main/examples)..
