@@ -17,7 +17,6 @@ set_camera :: proc(camera: ^Camera) {
 	translation := linalg.matrix4_translate({camera.offset.x, camera.offset.y, 0})
 
 	view := translation * rotation * scale * origin
-	gl.UseProgram(ctx.program)
 	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uView"), 1, false, &view[0][0])
 }
 
@@ -25,6 +24,5 @@ set_camera :: proc(camera: ^Camera) {
 end_camera :: proc() {
 	draw_batch()
 	mat4_identity := linalg.MATRIX4F32_IDENTITY
-	gl.UseProgram(ctx.program)
 	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uView"), 1, false, &mat4_identity[0][0])
 }

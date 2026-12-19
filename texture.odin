@@ -30,6 +30,7 @@ load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (
 	gl.BindTexture(gl.TEXTURE_2D, tex.id)
 
 	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
+	// TODO: Add texture parameters
 	gl.GenerateMipmap(gl.TEXTURE_2D)
 
 	return tex, true
@@ -48,6 +49,7 @@ load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) 
 	gl.BindTexture(gl.TEXTURE_2D, tex.id)
 	set_texture(tex)
 	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, raw_data(data))
+	// TODO: Add texture parameters
 	gl.GenerateMipmap(gl.TEXTURE_2D)
 
 	return tex, true

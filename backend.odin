@@ -34,18 +34,19 @@ ctx: Context
 init_context :: proc(width, height: i32) -> bool {
 	gl.GenBuffers(1, &ctx.vbo)
 	gl.BindBuffer(gl.ARRAY_BUFFER, ctx.vbo)
-	defer gl.BindBuffer(gl.ARRAY_BUFFER, 0)
 	
 	gl.GenVertexArrays(1, &ctx.vao)
 	gl.BindVertexArray(ctx.vao)
-	defer gl.BindVertexArray(0)
 
+	// layout (location = 0) in vec2 aPos;
 	gl.VertexAttribPointer(0, 2, gl.FLOAT, false, size_of(Vertex), offset_of(Vertex, pos))
 	gl.EnableVertexAttribArray(0)
 
+	// layout (location = 1) in vec4 aColor;
 	gl.VertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, size_of(Vertex), offset_of(Vertex, color))
 	gl.EnableVertexAttribArray(1)
 
+	// layout (location = 2) in vec2 aUV;
 	gl.VertexAttribPointer(2, 2, gl.FLOAT, false, size_of(Vertex), offset_of(Vertex, uv))
 	gl.EnableVertexAttribArray(2)
 
@@ -58,25 +59,23 @@ init_context :: proc(width, height: i32) -> bool {
 		return false
 	}
 	gl.UseProgram(ctx.program)
-	defer gl.UseProgram(0)
 
 	update_proj_matrix(width, height)
-	end_camera()
+	end_camera() // set default view matrix
 	gl.Uniform1i(gl.GetUniformLocation(ctx.program, "uSampler"), 0)
 
+	// load default texture
 	data := [1]Color {WHITE}
 	ctx.no_tex, ok = load_texture(data[:], 1, 1)
 	if !ok {
 		log.errorf("Failed to load white texture")
 		return false
 	}
-	set_texture(ctx.no_tex)
 	
 	return true
 }
 
 update_proj_matrix :: proc(width, height: i32) {
-	gl.UseProgram(ctx.program)
 	ctx.proj = linalg.matrix_ortho3d(0, f32(width), f32(height), 0, 0, 1)
 	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uProj"), 1, false, &ctx.proj[0][0]) 
 }
@@ -90,14 +89,9 @@ destroy_context :: proc() {
 }
 
 draw_batch :: proc() {
-	if len(ctx.batch) == 0 do return
-	gl.BindVertexArray(ctx.vao)
-	defer gl.BindVertexArray(0)
-	gl.BindBuffer(gl.ARRAY_BUFFER, ctx.vbo)
-	defer gl.BindBuffer(gl.ARRAY_BUFFER, 0)
-	gl.UseProgram(ctx.program)
-	defer gl.UseProgram(0)
-
+	if len(ctx.batch) == 0 do return // Avoid uselessly drawing nothing
+	
+	// We don't bind anything since there's only one one vbo/vao/program anyways
 	gl.BufferData(gl.ARRAY_BUFFER, len(ctx.batch)*size_of(Vertex), raw_data(ctx.batch), gl.DYNAMIC_DRAW)
 	gl.DrawArrays(gl.TRIANGLES, 0, i32(len(ctx.batch)))
 	clear(&ctx.batch)

@@ -11,6 +11,7 @@ Window_Flags :: enum {
 	Resizable, VSync, Fullscreen
 }
 
+// Get an error and print it alongside msg
 @(private) log_glfw_error :: proc(msg: string) {
 	description, code := glfw.GetError()
 	log.errorf("%v: (%v) %v", msg, code, description)
@@ -26,7 +27,9 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	glfw.WindowHint(glfw.CONTEXT_VERSION_MAJOR, 3)
 	glfw.WindowHint(glfw.CONTEXT_VERSION_MINOR, 3)
 	glfw.WindowHint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
-	when ODIN_OS == .Darwin do glfw.WindowHint(glfw.OPENGL_FORWARD_COMPAT, true)
+	when ODIN_OS == .Darwin {
+		glfw.WindowHint(glfw.OPENGL_FORWARD_COMPAT, true) // Required on apple devices
+	}
 	if .Resizable not_in flags {
 		if .Fullscreen in flags {
 			log.errorf("A fullscreen window must be resizable")
@@ -35,8 +38,10 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 		glfw.WindowHint(glfw.RESIZABLE, false)
 	}
 	
-	ctitle := strings.clone_to_cstring(title, allocator)
+	ctitle := strings.clone_to_cstring(title, allocator) // GLFW requires a cstring
 	defer delete(ctitle, allocator)
+	
+	// Places the window fullscreen on the primary monitor if specified
 	ctx.window = glfw.CreateWindow(width, height, ctitle, .Fullscreen in flags ? glfw.GetPrimaryMonitor() : nil, nil)
 	if ctx.window == nil {
 		log_glfw_error("Failed to create GLFW window")
@@ -46,6 +51,7 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	glfw.MakeContextCurrent(ctx.window)
 	gl.load_up_to(3, 3, glfw.gl_set_proc_address)
 
+	// set resize callback
 	if .Resizable in flags {
 		glfw.SetFramebufferSizeCallback(ctx.window, proc "c"(window: glfw.WindowHandle, new_width, new_height: i32) {
 			context = runtime.default_context()
@@ -60,8 +66,8 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 		log.errorf("Failed to initialize context")
 		return false
 	}
-	update_proj_matrix(width, height)
-	
+
+	// Set input callbacks
 	glfw.SetKeyCallback(ctx.window, key_cb)
 	glfw.SetMouseButtonCallback(ctx.window, mouse_button_cb)
 	glfw.SetCursorPosCallback(ctx.window, cursor_pos_cb)
@@ -90,6 +96,7 @@ window_should_close :: proc() -> bool {
 
 // Fill out the window with a solid color.
 clear_window :: proc(color: Color) {
+	// openGL uses [0.0;1.0] colors instead of [0,255] so we convert them here
 	gl.ClearColor(f32(color.r)/255,f32(color.g)/255,f32(color.b)/255,f32(color.a)/255)
 	gl.Clear(gl.COLOR_BUFFER_BIT)
 }
