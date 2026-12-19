@@ -174,13 +174,20 @@ was_mouse_button_released :: proc(btn: Mouse_Button) -> bool {
 @(private) cursor_pos_cb :: proc "c" (window: glfw.WindowHandle, xpos, ypos: f64) {
 	ctx.mouse_pos = {f32(xpos), f32(ypos)}
 }
-
 get_mouse_pos :: proc() -> Vec2 {
 	return ctx.mouse_pos
+}
+
+@(private) mouse_scroll_cb :: proc "c" (window: glfw.WindowHandle, xoffset, yoffset: f64) {
+	ctx.mouse_scroll = {f32(xoffset), f32(yoffset)}
+}
+get_mouse_scroll :: proc() -> Vec2 {
+	return ctx.mouse_scroll
 }
 
 handle_events :: proc() {
 	ctx.prev_keys = ctx.cur_keys
 	ctx.prev_mouse_btns = ctx.cur_mouse_btns
+	ctx.mouse_scroll = {}
 	glfw.PollEvents()
 }

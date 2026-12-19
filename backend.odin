@@ -25,7 +25,7 @@ Context :: struct #packed {
 
 	cur_keys, prev_keys: bit_set[Key; [6]u64],
 	cur_mouse_btns, prev_mouse_btns: bit_set[Mouse_Button],
-	mouse_pos: Vec2,
+	mouse_pos, mouse_scroll: Vec2,
 	
 	dt, lf: f32,
 }
