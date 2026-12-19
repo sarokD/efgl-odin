@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: MIT
 package main
 import ef "../.."
+import "core:log"
 
 WIDTH, HEIGHT :: 1080, 720
 MOVE_SPEED :: 200
 
 main :: proc() {
+	context.logger = log.create_console_logger()
+	defer log.destroy_console_logger(context.logger)
 	ensure(ef.open_window(WIDTH, HEIGHT, "Examples - input"), "Failed to open window")
 	defer ef.close_window()
 

@@ -17,6 +17,8 @@ Context :: struct #packed {
 	vbo, vao, program: u32,
 	
 	window: glfw.WindowHandle,
+
+	proj: matrix[4,4]f32,
 	
 	current_tex_id: u32,
 	no_tex: Texture,
@@ -57,8 +59,8 @@ init_context :: proc(width, height: i32) -> bool {
 	}
 	gl.UseProgram(ctx.program)
 	defer gl.UseProgram(0)
-	proj := linalg.matrix_ortho3d(0, f32(width), f32(height), 0, 0, 1)
-	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uProj"), 1, false, &proj[0][0]) 
+
+	update_proj_matrix(width, height)
 	gl.Uniform1i(gl.GetUniformLocation(ctx.program, "uSampler"), 0)
 
 	data := [1]Color {WHITE}
@@ -70,6 +72,12 @@ init_context :: proc(width, height: i32) -> bool {
 	set_texture(ctx.no_tex)
 	
 	return true
+}
+
+update_proj_matrix :: proc(width, height: i32) {
+	gl.UseProgram(ctx.program)
+	ctx.proj = linalg.matrix_ortho3d(0, f32(width), f32(height), 0, 0, 1)
+	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uProj"), 1, false, &ctx.proj[0][0]) 
 }
 
 destroy_context :: proc() {

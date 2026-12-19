@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 package efgl
 import "vendor:glfw"
+import "base:runtime"
 import gl "vendor:OpenGL"
 import "core:strings"
 import "core:log"
@@ -45,18 +46,21 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	gl.load_up_to(3, 3, glfw.gl_set_proc_address)
 
 	if .Resizable in flags {
-		glfw.SetFramebufferSizeCallback(ctx.window, proc "c"(window: glfw.WindowHandle, width, height: i32) {
-			gl.Viewport(0, 0, width, height)
+		glfw.SetFramebufferSizeCallback(ctx.window, proc "c"(window: glfw.WindowHandle, new_width, new_height: i32) {
+			context = runtime.default_context()
+			gl.Viewport(0, 0, new_width, new_height)
+			update_proj_matrix(new_width, new_height)
 		})
 	}
 	if .VSync in flags do glfw.SwapInterval(1)
-
 	
 	ok := init_context(width, height)
 	if !ok{
 		log.errorf("Failed to initialize context")
 		return false
 	}
+	update_proj_matrix(width, height)
+	
 
 	glfw.SetKeyCallback(ctx.window, key_cb)
 	glfw.SetMouseButtonCallback(ctx.window, mouse_button_cb)
