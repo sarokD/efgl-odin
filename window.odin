@@ -16,7 +16,7 @@ Window_Flags :: enum {
 	log.errorf("%v: (%v) %v", msg, code, description)
 }
 
-// initialize openGL context, open and set up window for drawing
+// Initialize openGL context, open and set up window for drawing
 open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_Flags]{.VSync}, allocator := context.allocator) -> bool {
 	if !glfw.Init() {
 		log_glfw_error("Failed to initialize GLFW")
@@ -70,14 +70,14 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	return true
 }
 
-// Closes window and destroys openGL context
+// Close window and destroy openGL context
 close_window :: proc() {
 	destroy_context()
 	glfw.DestroyWindow(ctx.window)
 	glfw.Terminate()
 }
 
-// Does final draw call and swaps buffers. To be called on the end of every frame
+// Do final draw call and swap buffers. To be called on the end of every frame
 finish_drawing :: proc() {
 	draw_batch()
 	glfw.SwapBuffers(ctx.window)
@@ -88,18 +88,18 @@ window_should_close :: proc() -> bool {
 	return bool(glfw.WindowShouldClose(ctx.window))
 }
 
-// Fills out the window with a solid color
+// Fill out the window with a solid color
 clear_window :: proc(color: Color) {
 	gl.ClearColor(f32(color.r)/255,f32(color.g)/255,f32(color.b)/255,f32(color.a)/255)
 	gl.Clear(gl.COLOR_BUFFER_BIT)
 }
 
-// Returns the window size in pixels
+// Return the window size in pixels
 get_window_size :: proc() -> (width, height: i32) {
 	return glfw.GetWindowSize(ctx.window)
 }
 
-// Gets the time since the last frame. Useful for moving independent of frame rate.
+// Get the time since the last frame. Useful for moving independent of frame rate.
 get_delta_time :: proc() -> f32 {
 	current := f32(glfw.GetTime())
 	ctx.dt = current - ctx.lf
