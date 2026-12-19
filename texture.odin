@@ -8,6 +8,8 @@ import "core:strings"
 
 Texture :: struct {id, w, h: u32}
 
+// Load a texture from a file. Allocates one cstring
+// Prefer using the load_texture procedure group
 load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (Texture, bool) {
 	cpath, err := strings.clone_to_cstring(filepath, allocator)
 	if err != .None {
@@ -32,6 +34,8 @@ load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (
 
 	return tex, true
 }
+// Load a texture from its raw color data.
+// Prefer using the load_texture procedure group.
 load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) {
 	if i32(len(data)) != width*height {
 		log.errorf("Incorrect image size recieved: %vx%v", width, height)
@@ -48,8 +52,10 @@ load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) 
 
 	return tex, true
 }
+// Load a texture from an image file or from color data.
 load_texture :: proc{load_texture_data, load_texture_file}
 
+// Delete the openGL texture handle.
 destroy_texture :: proc(tex: Texture) {
 	tex := tex
 	gl.DeleteTextures(1, &tex.id)

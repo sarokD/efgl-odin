@@ -18,6 +18,8 @@ PINK :: Color {255, 0, 255, 255}
 BLUE :: Color {0, 0, 255, 255}
 CYAN :: Color {0, 255, 255, 255}
 
+// Draw a filled out triangle to the screen.
+// Does not check if a triangle is invalid.
 draw_triangle :: proc(first, second, third: Vec2, color: Color) {
 	set_texture(ctx.no_tex)
 	append(&ctx.batch,
@@ -27,6 +29,7 @@ draw_triangle :: proc(first, second, third: Vec2, color: Color) {
 	)
 }
 
+// Draw a filled out rectangle to the screen.
 draw_rect :: proc(rect: Rect, color: Color) {
 	set_texture(ctx.no_tex)
 	tl := Vertex {{rect.x, rect.y}, color, {0,0}}
@@ -35,6 +38,7 @@ draw_rect :: proc(rect: Rect, color: Color) {
 	tr := Vertex {{rect.x + rect.w, rect.y}, color, {1,0}}
 	append(&ctx.batch, tl, bl, br, tl, tr, br)
 }
+// Project a texture onto a rectangle, apply a tint, and draw the texture.
 draw_texture :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	set_texture(tex)
 	tl := Vertex {{rect.x, rect.y}, tint, {0,0}}
@@ -44,6 +48,8 @@ draw_texture :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	append(&ctx.batch, tl, bl, br, tl, tr, br)
 }
 
+// Draw a filled out circle to the screen.
+// Technically draws a regular polygon with n segments, but circle sounds nicer.
 draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)) {
 	set_texture(ctx.no_tex)
 	prev_pos := center + Vec2 {radius, 0}
@@ -59,6 +65,7 @@ draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)
 	}
 }
 
+// Draw a line between two points to the screen.
 draw_line :: proc(a, b: Vec2, thickness: f32, color: Color) {
 	dir := linalg.normalize0(b - a)
 	normal := Vec2 {-dir.y, dir.x} * thickness * 0.5

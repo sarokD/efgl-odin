@@ -145,12 +145,15 @@ Mouse_Button :: enum {
 	case glfw.RELEASE: ctx.cur_keys &~= {Key(key)}
 	}
 }
+// Is a key being held down currently.
 was_key_pressed :: proc(key: Key) -> bool {
 	return key in ctx.cur_keys
 }
+// Has a key started to be held down this frame.
 was_key_just_pressed :: proc(key: Key) -> bool {
 	return key in ctx.cur_keys && key not_in ctx.prev_keys
 }
+// Was a key released this frame.
 was_key_released :: proc(key: Key) -> bool {
 	return key not_in ctx.cur_keys && key in ctx.prev_keys
 }
@@ -161,12 +164,15 @@ was_key_released :: proc(key: Key) -> bool {
 	case glfw.RELEASE: ctx.cur_mouse_btns &~= {Mouse_Button(button)}
 	}
 }
+// Is a mouse button being held down currently.
 was_mouse_button_pressed :: proc(btn: Mouse_Button) -> bool {
 	return btn in ctx.cur_mouse_btns
 }
+// Has a mouse button started to be held down this frame.
 was_mouse_button_just_pressed :: proc(btn: Mouse_Button) -> bool {
 	return btn in ctx.cur_mouse_btns && btn not_in ctx.prev_mouse_btns
 }
+// Was a mouse button released this frame.
 was_mouse_button_released :: proc(btn: Mouse_Button) -> bool {
 	return btn not_in ctx.cur_mouse_btns && btn in ctx.prev_mouse_btns
 }
@@ -174,6 +180,8 @@ was_mouse_button_released :: proc(btn: Mouse_Button) -> bool {
 @(private) cursor_pos_cb :: proc "c" (window: glfw.WindowHandle, xpos, ypos: f64) {
 	ctx.mouse_pos = {f32(xpos), f32(ypos)}
 }
+// Get the position of the mouse on the window.
+// Return {0, 0} if the mouse has not yet moved.
 get_mouse_pos :: proc() -> Vec2 {
 	return ctx.mouse_pos
 }
@@ -181,10 +189,13 @@ get_mouse_pos :: proc() -> Vec2 {
 @(private) mouse_scroll_cb :: proc "c" (window: glfw.WindowHandle, xoffset, yoffset: f64) {
 	ctx.mouse_scroll = {f32(xoffset), f32(yoffset)}
 }
+// Get the amount that a mouse/touchpad scrolled since last frame.
+// Returns a Vec2 because touchpads can also scroll horizontaly.
 get_mouse_scroll :: proc() -> Vec2 {
 	return ctx.mouse_scroll
 }
 
+// Set up the required backend data and poll events.
 handle_events :: proc() {
 	ctx.prev_keys = ctx.cur_keys
 	ctx.prev_mouse_btns = ctx.cur_mouse_btns
