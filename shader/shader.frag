@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 #version 330 core
 in vec4 vColor;
-in vec2 vTexCoords;
+in vec2 vUV;
 out vec4 Color;
 
 uniform sampler2D uSampler;
 
 void main() {
-    Color = texture(uSampler, vTexCoords) * vColor;
+    Color = texture(uSampler, vUV) * vColor;
 }
