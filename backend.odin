@@ -61,6 +61,7 @@ init_context :: proc(width, height: i32) -> bool {
 	defer gl.UseProgram(0)
 
 	update_proj_matrix(width, height)
+	end_camera()
 	gl.Uniform1i(gl.GetUniformLocation(ctx.program, "uSampler"), 0)
 
 	data := [1]Color {WHITE}
