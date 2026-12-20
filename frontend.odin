@@ -45,7 +45,23 @@ draw_texture :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	bl := Vertex {{rect.x, rect.y + rect.h}, tint, {0,1}}
 	br := Vertex {{rect.x + rect.w, rect.y + rect.h}, tint, {1,1}}
 	tr := Vertex {{rect.x + rect.w, rect.y}, tint, {1,0}}
-	append(&ctx.batch, tl, bl, br, tl, tr, br)
+	append(&ctx.batch, tl, bl, br, tl, br, tr)
+}
+// Project a part of a texture src onto rectangle dest, apply a tint, and draw the texture.
+draw_texture_part :: proc(src, dest: Rect, tex: Texture, tint := WHITE) {
+	set_texture(tex)
+	
+	u0 := src.x / tex.w
+	v0 := src.y / tex.h
+	u1 := (src.x + src.w) / tex.w
+	v1 := (src.y + src.h) / tex.h
+	
+	tl := Vertex {{dest.x, dest.y}, tint, {u0, v0}}
+	bl := Vertex {{dest.x, dest.y + dest.h}, tint, {u0, v1}}
+	br := Vertex {{dest.x + dest.w, dest.y + dest.h}, tint, {u1, v1}}
+	tr := Vertex {{dest.x + dest.w, dest.y}, tint, {u1, v0}}
+	
+	append(&ctx.batch, tl, bl, br, tl, br, tr)
 }
 
 // Draw a filled out circle to the screen.

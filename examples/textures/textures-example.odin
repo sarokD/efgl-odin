@@ -20,6 +20,7 @@ main :: proc() {
 		ef.clear_window(ef.BLACK)
 
 		ef.draw_texture({x, 100, 500, 300}, tex)
+		ef.draw_texture_part({0, 0, tex.w/2, tex.h}, {100,0,125,150}, tex, ef.GREEN)
 
 		ef.finish_drawing()
 		x += 100 * dt

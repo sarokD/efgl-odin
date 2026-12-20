@@ -6,7 +6,7 @@ import "core:log"
 import stbi "vendor:stb/image"
 import "core:strings"
 
-Texture :: struct {id, w, h: u32}
+Texture :: struct {id: u32, w, h: f32}
 
 // Load a texture from a file. Allocates one cstring
 // Prefer using the load_texture procedure group
@@ -24,7 +24,7 @@ load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (
 		return {}, false
 	}
 
-	tex := Texture {w = u32(width), h = u32(height)}
+	tex := Texture {w = f32(width), h = f32(height)}
 	gl.GenTextures(1, &tex.id)
 	gl.ActiveTexture(gl.TEXTURE0)
 	gl.BindTexture(gl.TEXTURE_2D, tex.id)
@@ -43,7 +43,7 @@ load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) 
 		return {}, false
 	}
 	
-	tex := Texture {w = u32(width), h = u32(height)}
+	tex := Texture {w = f32(width), h = f32(height)}
 	gl.GenTextures(1, &tex.id)
 	gl.ActiveTexture(gl.TEXTURE0)
 	gl.BindTexture(gl.TEXTURE_2D, tex.id)
