@@ -72,6 +72,10 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 	glfw.SetMouseButtonCallback(ctx.window, mouse_button_cb)
 	glfw.SetCursorPosCallback(ctx.window, cursor_pos_cb)
 	glfw.SetScrollCallback(ctx.window, mouse_scroll_cb)
+
+	// Enable blending for semi-transparent fragments
+	gl.Enable(gl.BLEND)
+	gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
 	
 	return true
 }
