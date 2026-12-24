@@ -24,16 +24,7 @@ load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (
 		return {}, false
 	}
 
-	tex := Texture {w = f32(width), h = f32(height)}
-	gl.GenTextures(1, &tex.id)
-	gl.ActiveTexture(gl.TEXTURE0)
-	gl.BindTexture(gl.TEXTURE_2D, tex.id)
-
-	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
-	// TODO: Add texture parameters
-	gl.GenerateMipmap(gl.TEXTURE_2D)
-
-	return tex, true
+	return load_texture_data((cast([^]Color)data)[:width*height], width, height)
 }
 // Load a texture from its raw color data.
 // Prefer using the load_texture procedure group.
@@ -49,7 +40,10 @@ load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) 
 	gl.BindTexture(gl.TEXTURE_2D, tex.id)
 	set_texture(tex)
 	gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, raw_data(data))
-	// TODO: Add texture parameters
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST_MIPMAP_NEAREST)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
 	gl.GenerateMipmap(gl.TEXTURE_2D)
 
 	return tex, true

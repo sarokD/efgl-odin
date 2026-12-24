@@ -106,8 +106,9 @@ clear_window :: proc(color: Color) {
 }
 
 // Return the window size in pixels.
-get_window_size :: proc() -> (width, height: i32) {
-	return glfw.GetWindowSize(ctx.window)
+get_window_size :: proc() -> Vec2 {
+	size := [2]i32{glfw.GetWindowSize(ctx.window)}
+	return {f32(size.x), f32(size.y)}
 }
 
 // Get the time since the last frame. Useful for moving independent of frame rate.
