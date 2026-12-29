@@ -18,7 +18,7 @@ Context :: struct #packed {
 	
 	window: glfw.WindowHandle,
 
-	proj: matrix[4,4]f32,
+	proj_loc, view_loc: i32,
 	
 	current_tex_id: u32,
 	no_tex: Texture,
@@ -60,6 +60,9 @@ init_context :: proc(width, height: i32) -> bool {
 	}
 	gl.UseProgram(ctx.program)
 
+	ctx.proj_loc = gl.GetUniformLocation(ctx.program, "uProj")
+	ctx.view_loc = gl.GetUniformLocation(ctx.program, "uView")
+
 	update_proj_matrix(width, height)
 	end_camera() // set default view matrix
 	gl.Uniform1i(gl.GetUniformLocation(ctx.program, "uSampler"), 0)
@@ -76,8 +79,8 @@ init_context :: proc(width, height: i32) -> bool {
 }
 
 update_proj_matrix :: proc(width, height: i32) {
-	ctx.proj = linalg.matrix_ortho3d(0, f32(width), f32(height), 0, 0, 1)
-	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uProj"), 1, false, &ctx.proj[0][0]) 
+	proj := linalg.matrix_ortho3d(0, f32(width), f32(height), 0, 0, 1)
+	gl.UniformMatrix4fv(ctx.proj_loc, 1, false, &proj[0][0]) 
 }
 
 destroy_context :: proc() {

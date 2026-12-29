@@ -19,12 +19,12 @@ set_camera :: proc(camera: ^Camera) {
 	translation := linalg.matrix4_translate({camera.offset.x, camera.offset.y, 0})
 
 	view := translation * rotation * scale * origin
-	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uView"), 1, false, &view[0][0])
+	gl.UniformMatrix4fv(ctx.view_loc, 1, false, &view[0][0])
 }
 
 // Return to the default drawing mode. (Set view matrix to identity).
 end_camera :: proc() {
 	draw_batch()
 	mat4_identity := linalg.MATRIX4F32_IDENTITY
-	gl.UniformMatrix4fv(gl.GetUniformLocation(ctx.program, "uView"), 1, false, &mat4_identity[0][0])
+	gl.UniformMatrix4fv(ctx.view_loc, 1, false, &mat4_identity[0][0])
 }
