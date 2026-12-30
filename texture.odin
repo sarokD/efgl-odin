@@ -11,21 +11,22 @@ Texture :: struct {id: u32, w, h: f32}
 // Load a texture from a file. Allocates one cstring
 // Prefer using the load_texture procedure group
 load_texture_file :: proc(filepath: string, allocator := context.allocator) -> (Texture, bool) {
-	cpath, err := strings.clone_to_cstring(filepath, allocator)
-	if err != .None {
-		log.errorf("Failed convert filepath to cstring: %v", filepath)
+	cpath, c_err := strings.clone_to_cstring(filepath, context.temp_allocator)
+	if c_err != .None {
+		log.errorf("Failed convert filepath %v to cstring: %v", filepath, c_err)
 		return {}, false
 	}
 
 	width, height, nChannels: i32
 	data := stbi.load(cpath, &width, &height, &nChannels, 4)
 	if data == nil {
-		log.errorf("Failed to load texture: %v", filepath)
+		log.errorf("Failed to load texture %v: %v", filepath, stbi.failure_reason())
 		return {}, false
 	}
 
 	return load_texture_data((cast([^]Color)data)[:width*height], width, height)
 }
+
 // Load a texture from its raw color data.
 // Prefer using the load_texture procedure group.
 load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) {
@@ -48,6 +49,7 @@ load_texture_data :: proc(data: []Color, width, height: i32) -> (Texture, bool) 
 
 	return tex, true
 }
+
 // Load a texture from an image file or from color data.
 load_texture :: proc{load_texture_data, load_texture_file}
 

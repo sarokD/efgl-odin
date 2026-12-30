@@ -38,8 +38,11 @@ open_window :: proc(width, height: i32, title: string, flags := bit_set[Window_F
 		glfw.WindowHint(glfw.RESIZABLE, false)
 	}
 	
-	ctitle := strings.clone_to_cstring(title, allocator) // GLFW requires a cstring
-	defer delete(ctitle, allocator)
+	ctitle, c_err := strings.clone_to_cstring(title, context.temp_allocator) // GLFW requires a cstring
+	if c_err != .None {
+		log.errorf("Failed to convert window title %v to cstring: %v", title, c_err)
+		return false
+	}
 	
 	// Places the window fullscreen on the primary monitor if specified
 	ctx.window = glfw.CreateWindow(width, height, ctitle, .Fullscreen in flags ? glfw.GetPrimaryMonitor() : nil, nil)

@@ -50,14 +50,16 @@ init_context :: proc(width, height: i32) -> bool {
 	gl.VertexAttribPointer(2, 2, gl.FLOAT, false, size_of(Vertex), offset_of(Vertex, uv))
 	gl.EnableVertexAttribArray(2)
 
-	ok: bool
-	ctx.program, ok = gl.load_shaders_source(
-		#load("shader/shader.vert", string), #load("shader/shader.frag", string),
+	p_ok: bool
+	ctx.program, p_ok = gl.load_shaders_source(
+		#load("shader/shader.vert", string), 
+		#load("shader/shader.frag", string),
 	)
-	if !ok {
+	if !p_ok {
 		log.errorf("Failed to load shaders")
 		return false
 	}
+	
 	gl.UseProgram(ctx.program)
 
 	ctx.proj_loc = gl.GetUniformLocation(ctx.program, "uProj")
@@ -69,9 +71,10 @@ init_context :: proc(width, height: i32) -> bool {
 
 	// load default texture
 	data := [1]Color {WHITE}
-	ctx.no_tex, ok = load_texture(data[:], 1, 1)
-	if !ok {
-		log.errorf("Failed to load white texture")
+	t_ok: bool
+	ctx.no_tex, t_ok = load_texture(data[:], 1, 1)
+	if !t_ok {
+		log.error("Failed to load default white texture")
 		return false
 	}
 	

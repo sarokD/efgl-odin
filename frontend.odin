@@ -38,6 +38,22 @@ draw_rect :: proc(rect: Rect, color: Color) {
 	tr := Vertex {{rect.x + rect.w, rect.y}, color, {1,0}}
 	append(&ctx.batch, tl, bl, br, tl, tr, br)
 }
+
+// Draw the lines of a rectangle
+draw_rect_lines :: proc(rect: Rect, thickness: f32, color: Color) {
+	// If the thickness is atleast half of the rectangle, it can be filled normally
+	if thickness * 2 >= rect.w || thickness * 2 >= rect.h {
+		draw_rect(rect, color)
+		return
+	}
+
+	draw_rect({rect.x, rect.y, rect.w, thickness}, color) // top
+	draw_rect({rect.x, rect.y + rect.h - thickness, rect.w, thickness}, color) // bottom
+	draw_rect({rect.x, rect.y + thickness, thickness, rect.h - thickness * 2}, color) // left
+	draw_rect({rect.x + rect.w - thickness, rect.y + thickness, thickness, rect.h - thickness * 2}, color) // right
+	
+}
+
 // Project a texture onto a rectangle, apply a tint, and draw the texture.
 draw_texture :: proc(rect: Rect, tex: Texture, tint := WHITE) {
 	set_texture(tex)
