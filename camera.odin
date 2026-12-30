@@ -5,7 +5,7 @@ import "core:math/linalg"
 import gl "vendor:OpenGL"
 
 Camera :: struct {
-	pos, offset: Vec2,
+	pos, offset: [2]f32,
 	zoom, rotation: f32,
 
 }

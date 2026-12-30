@@ -182,7 +182,7 @@ was_mouse_button_released :: proc(btn: Mouse_Button) -> bool {
 }
 // Get the position of the mouse on the window.
 // Return {0, 0} if the mouse has not yet moved.
-get_mouse_pos :: proc() -> Vec2 {
+get_mouse_pos :: proc() -> [2]f32 {
 	return ctx.mouse_pos
 }
 
@@ -191,7 +191,7 @@ get_mouse_pos :: proc() -> Vec2 {
 }
 // Get the amount that a mouse/touchpad scrolled since last frame.
 // Returns a Vec2 because touchpads can also scroll horizontaly.
-get_mouse_scroll :: proc() -> Vec2 {
+get_mouse_scroll :: proc() -> [2]f32 {
 	return ctx.mouse_scroll
 }
 

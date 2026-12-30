@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 package efgl
 import "core:os"
-import "core:unicode/utf8/utf8string"
 import "core:log"
 import stbtt "vendor:stb/truetype"
 import "core:math"
@@ -68,7 +67,7 @@ destroy_font :: proc(font: ^Font, allocator := context.allocator) {
 
 // Draws a string of text positioned at pos.
 // Only accepts ASCII 32..127 and \n, \r, \t. Replaces all else with '?'.
-draw_text :: proc(text: string, font: ^Font, pos: Vec2, color := WHITE) {
+draw_text :: proc(text: string, font: ^Font, pos: [2]f32, color := WHITE) {
 	current_pos := pos + {0, font.ascent}
 	
 	for r in text {
@@ -112,14 +111,14 @@ draw_text :: proc(text: string, font: ^Font, pos: Vec2, color := WHITE) {
 
 // Draws a string of text centered around pos.
 // Only accepts ASCII 32..127 and \n, \r, \t. Replaces all else with '?'.
-draw_text_center :: proc(text: string, font: ^Font, pos: Vec2, color := WHITE) {
-	draw_text(text, font, pos-(get_text_size(text, font).xy/2), color)
+draw_text_center :: proc(text: string, font: ^Font, pos: [2]f32, color := WHITE) {
+	draw_text(text, font, pos-(get_text_size(text, font)/2), color)
 }
 
 // Gets the size that a piece of text would have if you were to draw it.
 // Only accepts ASCII 32..127 and \n, \r, \t. Replaces all else with '?'.
-get_text_size :: proc(text: string, font: ^Font) -> Vec2 {
-	current_pos := Vec2 {0,0}
+get_text_size :: proc(text: string, font: ^Font) -> [2]f32 {
+	current_pos := [2]f32 {0,0}
 	max_width: f32 = 0
 	
 	for r in text {

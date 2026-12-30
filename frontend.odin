@@ -4,7 +4,6 @@ package efgl
 import "core:math"
 import "core:math/linalg"
 
-Vec2, Vec3, Vec4 :: [2]f32, [3]f32, [4]f32
 Color :: [4]u8
 Rect :: struct {x, y, w, h: f32}
 
@@ -20,7 +19,7 @@ CYAN :: Color {0, 255, 255, 255}
 
 // Draw a filled out triangle to the screen.
 // Does not check if a triangle is invalid.
-draw_triangle :: proc(first, second, third: Vec2, color: Color) {
+draw_triangle :: proc(first, second, third: [2]f32, color: Color) {
 	set_texture(ctx.no_tex)
 	append(&ctx.batch,
 		Vertex {first, color, {0,0}},
@@ -82,12 +81,12 @@ draw_texture_part :: proc(src, dest: Rect, tex: Texture, tint := WHITE) {
 
 // Draw a filled out circle to the screen.
 // Technically draws a regular polygon with n segments, but circle sounds nicer.
-draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)) {
+draw_circle :: proc(center: [2]f32, radius: f32, color: Color, segments := u32(64)) {
 	set_texture(ctx.no_tex)
-	prev_pos := center + Vec2 {radius, 0}
+	prev_pos := center + {radius, 0}
 	for i in 1..=segments {
 		angle := f32(i)/f32(segments) * math.to_radians(f32(360))
-		pos := Vec2(center + {math.cos(angle) * radius, math.sin(angle) * radius})
+		pos := center + {math.cos(angle) * radius, math.sin(angle) * radius}
 		append(&ctx.batch, 
 			Vertex {pos, color, {0,0}},
 			Vertex {center, color, {0,0}},
@@ -98,9 +97,9 @@ draw_circle :: proc(center: Vec2, radius: f32, color: Color, segments := u32(64)
 }
 
 // Draw a line between two points to the screen.
-draw_line :: proc(a, b: Vec2, thickness: f32, color: Color) {
+draw_line :: proc(a, b: [2]f32, thickness: f32, color: Color) {
 	dir := linalg.normalize0(b - a)
-	normal := Vec2 {-dir.y, dir.x} * thickness * 0.5
+	normal := [2]f32 {-dir.y, dir.x} * thickness * 0.5
 	p0 := a + normal
 	p1 := a - normal
 	p2 := b - normal
